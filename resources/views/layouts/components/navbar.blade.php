@@ -30,7 +30,7 @@ transition-all duration-300">
             <!-- AUTH + INSTALL (DESKTOP) -->
             <div class="hidden md:flex items-center gap-3">
 
-                <!-- INSTALL PWA BUTTON -->
+                <!-- INSTALL PWA BUTTON DESKTOP -->
                 <button
                     id="installBtnNav"
                     title="Install STUDEE"
@@ -56,9 +56,7 @@ transition-all duration-300">
 
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button class="btn-glass">
-                            Logout
-                        </button>
+                        <button class="btn-glass">Logout</button>
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="nav-link">Login</a>
@@ -74,19 +72,39 @@ transition-all duration-300">
     </div>
 
     <!-- MOBILE MENU -->
-    <div id="mobile-menu" class="hidden md:hidden px-4 pb-4 space-y-2 bg-white/10 backdrop-blur-xl">
+    <div id="mobile-menu"
+         class="hidden md:hidden px-4 pb-4 space-y-3
+                bg-white/10 backdrop-blur-xl">
 
-        <a href="{{ route('dashboard') }}" class="mobile-link">Dashboard</a>
-        <a href="{{ route('tasks.index') }}" class="mobile-link">My Tasks</a>
+        <a href="{{ route('dashboard') }}" class="mobile-link text-[#3B3B1A]">
+            Dashboard
+        </a>
+
+        <a href="{{ route('tasks.index') }}" class="mobile-link text-[#3B3B1A]">
+            My Tasks
+        </a>
 
         <!-- INSTALL BUTTON MOBILE -->
         <button
             id="installBtnMobile"
-            class="hidden w-full text-left px-4 py-3 rounded-xl
-                   bg-[#8A784E]/90 text-white
-                   hover:opacity-90 transition"
-        >
-            ⬇ Install STUDEE
+            class="hidden w-full
+                   flex items-center justify-center gap-2
+                   text-sm font-semibold text-white
+                   px-4 py-3 rounded-xl
+                   bg-[#3B3B1A] hover:opacity-90
+                   transition shadow-md">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 class="w-4 h-4"
+                 fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor">
+                <path stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 4v12m0 0l-4-4m4 4l4-4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+
+            <span>Install STUDEE</span>
         </button>
     </div>
 </nav>
@@ -137,19 +155,23 @@ transition-all duration-300">
 
         installNav?.classList.remove('hidden');
         installMobile?.classList.remove('hidden');
+    });
 
-        const installApp = async () => {
+    const installApp = async () => {
+        if (deferredPrompt) {
             deferredPrompt.prompt();
             await deferredPrompt.userChoice;
             deferredPrompt = null;
+        } else {
+            alert(
+                "Untuk iPhone:\n" +
+                "Tap tombol Share lalu pilih 'Add to Home Screen'"
+            );
+        }
+    };
 
-            installNav?.classList.add('hidden');
-            installMobile?.classList.add('hidden');
-        };
-
-        installNav?.addEventListener('click', installApp);
-        installMobile?.addEventListener('click', installApp);
-    });
+    installNav?.addEventListener('click', installApp);
+    installMobile?.addEventListener('click', installApp);
 
     window.addEventListener('appinstalled', () => {
         installNav?.classList.add('hidden');
