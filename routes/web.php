@@ -14,10 +14,18 @@ use App\Models\Task;
 | Jika sudah login -> dashboard
 */
 Route::get('/', function () {
-    return Auth::check()
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
+    return view('pwa');
 });
+
+/*
+|--------------------------------------------------------------------------
+| PWA Entry Point (PUBLIC - NO AUTH)
+|--------------------------------------------------------------------------
+*/
+Route::get('/pwa', function () {
+    return view('pwa'); // halaman simple
+})->name('pwa');
+
 
 /*
 |--------------------------------------------------------------------------

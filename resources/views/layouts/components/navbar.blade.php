@@ -21,20 +21,44 @@ transition-all duration-300">
                 </a>
             </div>
 
-
             <!-- MENU DESKTOP -->
             <div class="hidden md:flex gap-2">
                 <a href="{{ route('dashboard') }}" class="nav-link">Dashboard</a>
                 <a href="{{ route('tasks.index') }}" class="nav-link">My Tasks</a>
             </div>
 
-            <!-- AUTH -->
+            <!-- AUTH + INSTALL (DESKTOP) -->
             <div class="hidden md:flex items-center gap-3">
+
+                <!-- INSTALL PWA BUTTON -->
+                <button
+                    id="installBtnNav"
+                    title="Install STUDEE"
+                    class="hidden
+                           p-2 rounded-xl
+                           bg-white/10 border border-white/20
+                           hover:bg-white/20
+                           transition"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         class="w-5 h-5 text-white"
+                         fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+                    </svg>
+                </button>
+
                 @auth
-                    <span class="text-white font-bold">{{ Auth::user()->name }}</span>
+                    <span class="text-white font-bold">
+                        {{ Auth::user()->name }}
+                    </span>
+
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button class="btn-glass">Logout</button>
+                        <button class="btn-glass">
+                            Logout
+                        </button>
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="nav-link">Login</a>
@@ -43,7 +67,7 @@ transition-all duration-300">
             </div>
 
             <!-- MOBILE BUTTON -->
-            <button id="menu-btn" class="md:hidden text-white">
+            <button id="menu-btn" class="md:hidden text-white text-2xl">
                 ☰
             </button>
         </div>
@@ -51,17 +75,29 @@ transition-all duration-300">
 
     <!-- MOBILE MENU -->
     <div id="mobile-menu" class="hidden md:hidden px-4 pb-4 space-y-2 bg-white/10 backdrop-blur-xl">
+
         <a href="{{ route('dashboard') }}" class="mobile-link">Dashboard</a>
         <a href="{{ route('tasks.index') }}" class="mobile-link">My Tasks</a>
+
+        <!-- INSTALL BUTTON MOBILE -->
+        <button
+            id="installBtnMobile"
+            class="hidden w-full text-left px-4 py-3 rounded-xl
+                   bg-[#8A784E]/90 text-white
+                   hover:opacity-90 transition"
+        >
+            ⬇ Install STUDEE
+        </button>
     </div>
 </nav>
 
-<!-- SCROLL SCRIPT -->
+<!-- NAVBAR + PWA SCRIPT -->
 <script>
     const navbar = document.getElementById('navbar');
     const btn = document.getElementById('menu-btn');
     const menu = document.getElementById('mobile-menu');
 
+    // Navbar scroll effect
     window.addEventListener('scroll', () => {
         if (window.scrollY > 10) {
             navbar.classList.add(
@@ -82,7 +118,41 @@ transition-all duration-300">
         }
     });
 
+    // Mobile menu toggle
     btn.addEventListener('click', () => {
         menu.classList.toggle('hidden');
+    });
+
+    // =====================
+    // PWA INSTALL HANDLER
+    // =====================
+    let deferredPrompt;
+
+    const installNav = document.getElementById('installBtnNav');
+    const installMobile = document.getElementById('installBtnMobile');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+
+        installNav?.classList.remove('hidden');
+        installMobile?.classList.remove('hidden');
+
+        const installApp = async () => {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+
+            installNav?.classList.add('hidden');
+            installMobile?.classList.add('hidden');
+        };
+
+        installNav?.addEventListener('click', installApp);
+        installMobile?.addEventListener('click', installApp);
+    });
+
+    window.addEventListener('appinstalled', () => {
+        installNav?.classList.add('hidden');
+        installMobile?.classList.add('hidden');
     });
 </script>
